@@ -1,6 +1,6 @@
 # mgmtinterface-api
 
-FastAPI service behind the React UI in `mgmtinterface-new/` (#172). It runs as
+FastAPI service behind the React UI in `mgmtinterface-ui/` (#172). It runs as
 its own container (`mgmtinterface-api`, uvicorn on port 8000), and
 `mgmtinterface-proxy` routes `/mgmt-api/` to it.
 

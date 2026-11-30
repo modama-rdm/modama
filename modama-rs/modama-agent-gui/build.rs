@@ -28,7 +28,7 @@ struct Dimension {
 
 fn main() {
     let manifest_dir = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap_or_default());
-    let design_path = manifest_dir.join("../../mgmtinterface-new/DESIGN.md");
+    let design_path = manifest_dir.join("../../mgmtinterface-ui/DESIGN.md");
     println!("cargo:rerun-if-changed={}", design_path.display());
 
     let out_dir = PathBuf::from(env::var_os("OUT_DIR").expect("OUT_DIR must be set by Cargo"));

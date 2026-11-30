@@ -8,7 +8,7 @@ LABEL maintainer="Dieter Weber <d.weber@fz-juelich.de>"
 WORKDIR /app
 
 # Install dependencies first so this layer is cached unless the lockfile changes.
-COPY mgmtinterface-new/package.json mgmtinterface-new/package-lock.json ./
+COPY mgmtinterface-ui/package.json mgmtinterface-ui/package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci
 
 COPY branding/ /branding/
@@ -21,7 +21,7 @@ COPY branding/ /branding/
 ARG VITE_BASE_PATH=/new/
 ENV VITE_BASE_PATH=${VITE_BASE_PATH}
 
-COPY mgmtinterface-new/ ./
+COPY mgmtinterface-ui/ ./
 RUN npm run build
 
 # --- Stage 2: serve the static bundle with nginx ----------------------------
@@ -33,4 +33,4 @@ LABEL maintainer="Dieter Weber <d.weber@fz-juelich.de>"
 # mgmt-domain proxy (mgmtinterface-proxy) forwards /new/ here; every other path
 # stays with the legacy Flask app.
 COPY --from=build /app/dist /usr/share/nginx/html/new
-COPY mgmtinterface-new/nginx.conf /etc/nginx/conf.d/default.conf
+COPY mgmtinterface-ui/nginx.conf /etc/nginx/conf.d/default.conf

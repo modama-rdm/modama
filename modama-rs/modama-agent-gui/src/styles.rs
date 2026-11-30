@@ -252,7 +252,7 @@ pub fn pointer_cursor(response: egui::Response) -> egui::Response {
     }
 }
 
-// The layout guides: see "Layout › Guides" in mgmtinterface-new/DESIGN.md.
+// The layout guides: see "Layout › Guides" in mgmtinterface-ui/DESIGN.md.
 
 /// The guide inset: from an outer guide to its inner guide, the border and horizontal padding of
 /// a frame on the outer guide.

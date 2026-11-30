@@ -25,7 +25,7 @@ jobs:
           - { name: mgmtinterface, dockerfile: deploy/mgmtinterface/Dockerfile, context: . }
           - { name: mgmtinterface-api, dockerfile: deploy/mgmtinterface-api/Dockerfile, context: . }
           - { name: wsgidav, dockerfile: deploy/wsgidav/Dockerfile, context: deploy/wsgidav }
-          - { name: mgmtinterface-new, dockerfile: mgmtinterface-new/Dockerfile, context: . }
+          - { name: mgmtinterface-ui, dockerfile: mgmtinterface-ui/Dockerfile, context: . }
     env:
       # Push from this repository only: not from pull requests out of forks, whose token can't
       # write packages anyway.
