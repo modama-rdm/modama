@@ -40,7 +40,16 @@ from wtforms.validators import DataRequired
 from .token_client import TokenClient
 
 app = Flask(__name__)
-app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_port=1)
+# ProxyFix trusts one proxy for each of four headers: X-Forwarded-For, -Proto,
+# -Port and -Prefix. That is safe because the proxy in front sets all four
+# itself, in test and in prod, on every path that reaches this app, so a value
+# a client sends never gets through. (On /api/ the proxy clears the prefix, so
+# the API stays at the root. X-Forwarded-For keeps a client's entries, but
+# ProxyFix reads only the last one, the one the proxy adds.)
+#
+# x_prefix: the proxy serves this UI under /old and says so in
+# X-Forwarded-Prefix, so url_for() writes every link and redirect with /old.
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_port=1, x_prefix=1)
 
 app.config.from_object("mgmtinterface.default_config")
 app.config.from_envvar("MGMTINTERFACE_CONFIG")
