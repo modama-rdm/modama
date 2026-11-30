@@ -1,8 +1,8 @@
-# ER-C Data Management - mgmtinterface-new
+# ER-C Data Management - mgmtinterface-ui
 
 React SPA for the ER-C Data Management Self-Service portal ("RDM 2026: UI"). The new
 management interface that replaces the legacy server-rendered Flask + Jinja2 + MUI UI
-(`mgmtinterface`) incrementally — hence `mgmtinterface-new`.
+(`mgmtinterface`) incrementally.
 
 **Stack:**
 
@@ -87,7 +87,7 @@ That `200` means you reached the backend's API through the tunnel.
 **Step 4 — run the app (Mac terminal).**
 
 ```bash
-cd mgmtinterface-new && npm run dev
+cd mgmtinterface-ui && npm run dev
 ```
 
 Open **`http://localhost:5180`** and log in with your real IFF/ER-C Unix username +
@@ -127,14 +127,14 @@ How the pieces fit together:
   `http://localhost:5180`. The Docker build sets `VITE_BASE_PATH=/new/`. Never
   hardcode the path elsewhere — in-app routes (`/projects`, `/login`, …) stay
   sub-path agnostic and the router prepends the base.
-- **`mgmtinterface-new/Dockerfile`** builds the bundle and serves it with nginx
-  from `/usr/share/nginx/html/new` (`mgmtinterface-new/nginx.conf`), with SPA
+- **`mgmtinterface-ui/Dockerfile`** builds the bundle and serves it with nginx
+  from `/usr/share/nginx/html/new` (`mgmtinterface-ui/nginx.conf`), with SPA
   deep-link fallback to `index.html`. It builds from the **repo root** (so it can
   reach `branding/`) — see the `context`/`dockerfile` in `docker-compose.yml` and
   its entry in `.github/workflows/images.yml`, which builds and publishes it
   like the other images.
 - **`mgmtinterface-proxy`** (the mgmt-domain nginx) routes `^~ /new/` to the
-  `mgmtinterface-new` container, `^~ /mgmt-api/` to the `mgmtinterface-api`
+  `mgmtinterface-ui` container, `^~ /mgmt-api/` to the `mgmtinterface-api`
   container the SPA talks to, and everything else to the legacy Flask app.
 
 To verify the production build locally against the VM backend, bring the stack up

@@ -102,13 +102,13 @@ services:
     depends_on:
       - "nextcloud"
 
-  mgmtinterface-new: # static React SPA (new UI)
-    hostname: mgmtinterface-new
+  mgmtinterface-ui: # static React SPA (new UI)
+    hostname: mgmtinterface-ui
     restart: always
     build:
       context: ..
-      dockerfile: mgmtinterface-new/Dockerfile
-    image: ghcr.io/modama-rdm/mgmtinterface-new:latest
+      dockerfile: mgmtinterface-ui/Dockerfile
+    image: ghcr.io/modama-rdm/mgmtinterface-ui:latest
 
   mgmtinterface-api:  # new FastAPI API (#172), served at /mgmt-api/
     hostname: mgmtinterface-api
@@ -137,7 +137,7 @@ services:
     restart: always
     depends_on:
       - "mgmtinterface"
-      - "mgmtinterface-new"
+      - "mgmtinterface-ui"
       - "mgmtinterface-api"
 
   permissions:

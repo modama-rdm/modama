@@ -101,7 +101,7 @@ services:
       - ./cargo-git:/usr/local/cargo/git/
       # read by the build scripts, from outside of the image's build context (modama-rs/)
       - ../../python/mgmtinterface-api/openapi.json:/usr/src/python/mgmtinterface-api/openapi.json:ro
-      - ../../mgmtinterface-new/DESIGN.md:/usr/src/mgmtinterface-new/DESIGN.md:ro
+      - ../../mgmtinterface-ui/DESIGN.md:/usr/src/mgmtinterface-ui/DESIGN.md:ro
     command:
       - "cargo"
       - "run"
@@ -140,7 +140,7 @@ services:
       - ./cargo-git:/usr/local/cargo/git/
       # read by the build scripts, from outside of the image's build context (modama-rs/)
       - ../../python/mgmtinterface-api/openapi.json:/usr/src/python/mgmtinterface-api/openapi.json:ro
-      - ../../mgmtinterface-new/DESIGN.md:/usr/src/mgmtinterface-new/DESIGN.md:ro
+      - ../../mgmtinterface-ui/DESIGN.md:/usr/src/mgmtinterface-ui/DESIGN.md:ro
       # the login session's runtime directory, shared with gui-e2e: its session bus and
       # GVfs's sockets, so GIO there sees the mounts made here
       - session-1-run:/run/user/1000
@@ -179,7 +179,7 @@ services:
       - ./cargo-git:/usr/local/cargo/git/
       # read by the build scripts, from outside of the image's build context (modama-rs/)
       - ../../python/mgmtinterface-api/openapi.json:/usr/src/python/mgmtinterface-api/openapi.json:ro
-      - ../../mgmtinterface-new/DESIGN.md:/usr/src/mgmtinterface-new/DESIGN.md:ro
+      - ../../mgmtinterface-ui/DESIGN.md:/usr/src/mgmtinterface-ui/DESIGN.md:ro
       - session-1-run:/run/user/1000
       - type: bind
         source: "./testfolder/data/"
@@ -228,7 +228,7 @@ services:
       - ./cargo-git:/usr/local/cargo/git/
       # read by the build scripts, from outside of the image's build context (modama-rs/)
       - ../../python/mgmtinterface-api/openapi.json:/usr/src/python/mgmtinterface-api/openapi.json:ro
-      - ../../mgmtinterface-new/DESIGN.md:/usr/src/mgmtinterface-new/DESIGN.md:ro
+      - ../../mgmtinterface-ui/DESIGN.md:/usr/src/mgmtinterface-ui/DESIGN.md:ro
     command:
       - "cargo"
       - "run"
@@ -265,7 +265,7 @@ services:
       - ./cargo-git:/usr/local/cargo/git/
       # read by the build scripts, from outside of the image's build context (modama-rs/)
       - ../../python/mgmtinterface-api/openapi.json:/usr/src/python/mgmtinterface-api/openapi.json:ro
-      - ../../mgmtinterface-new/DESIGN.md:/usr/src/mgmtinterface-new/DESIGN.md:ro
+      - ../../mgmtinterface-ui/DESIGN.md:/usr/src/mgmtinterface-ui/DESIGN.md:ro
     command:
       - "cargo"
       - "run"

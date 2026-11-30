@@ -29,7 +29,7 @@ See the docs for details.
 - `branding/` - logo and icons
 - `deploy/` - configuration for docker, docker-compose, nginx, ... for prod and dev
 - `docs/` - user, administrator and developer documentation
-- `mgmtinterface-new/` - the front-end part of the (new) management interface
+- `mgmtinterface-ui/` - the front-end part of the (new) management interface
 - `modama-rs/` - components that are implemented in rust (`modama-agent{,-gui}`, `smbdrop` and supporting parts)
 - `python/` - all the other services and clients, and common data structures
 

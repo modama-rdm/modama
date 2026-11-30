@@ -60,7 +60,7 @@ jobs:
           - { name: mgmtinterface, dockerfile: deploy/mgmtinterface/Dockerfile, context: . }
           - { name: mgmtinterface-api, dockerfile: deploy/mgmtinterface-api/Dockerfile, context: . }
           - { name: wsgidav, dockerfile: deploy/wsgidav/Dockerfile, context: deploy/wsgidav }
-          - { name: mgmtinterface-new, dockerfile: mgmtinterface-new/Dockerfile, context: . }
+          - { name: mgmtinterface-ui, dockerfile: mgmtinterface-ui/Dockerfile, context: . }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
