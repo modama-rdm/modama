@@ -2,7 +2,9 @@
 //! test-env's agent1, and checks of what the session helper in `session-1` and smbdrop did.
 //!
 //! The tests run in test-env's `gui-e2e` service, one at a time, against one stack: each takes
-//! the resource as the previous test left it.
+//! the resource as the previous test left it. Each ingest a test starts is stopped when its
+//! `Ingest` is dropped, also when the test fails, so the next test finds the resource without
+//! it; test-env checks at the end that no ingest share is left over.
 #![cfg(test)]
 // each test uses some of these helpers, none all of them
 #![allow(dead_code)]
@@ -182,14 +184,43 @@ pub fn sign_in(harness: &mut AppHarness, user: &str, password: &str) {
     );
 }
 
-/// An ingest started in the GUI and mounted by the session helper
+/// An ingest started in the GUI and mounted by the session helper. Dropping it stops the
+/// ingest at smbdrop, unless it is stopped already.
 pub struct Ingest {
     pub session: String,
     /// What the GUI shows as the mount path on this computer
     pub mount_path: String,
     pub share_name: String,
+    pub share_id: String,
+    /// The ingest share as smbdrop listed it once it was mounted, with its credentials
+    pub share: serde_json::Value,
     /// The warning the GUI showed before starting it, if another user's ingest share was there
     pub warning: Option<String>,
+}
+
+impl Drop for Ingest {
+    fn drop(&mut self) {
+        // no panic here: it may run while the test is panicking already
+        let url = format!("{}/share/{}/", smbdrop_api(), self.share_id);
+        match Command::new("curl")
+            .args(["-sS", "-m", "35", "-o", "/dev/null", "-w", "%{http_code}"])
+            .args(["-X", "DELETE", &url])
+            .output()
+        {
+            Ok(output) => match String::from_utf8_lossy(&output.stdout).as_ref() {
+                "200" | "404" => {}
+                status => eprintln!(
+                    "could not stop the ingest share {} at the end of the test: {status} {}",
+                    self.share_name,
+                    String::from_utf8_lossy(&output.stderr)
+                ),
+            },
+            Err(e) => eprintln!(
+                "could not run curl to stop the ingest share {}: {e}",
+                self.share_name
+            ),
+        }
+    }
 }
 
 /// Start an ingest in a new session of `project`, as the signed-in user, and wait until the
@@ -256,12 +287,75 @@ pub fn start_ingest(harness: &mut AppHarness, project: &str) -> Ingest {
         .expect("the mount path names the share")
         .trim_end_matches('/')
         .to_owned();
+    let share = smbdrop_share(&share_name)
+        .unwrap_or_else(|| panic!("smbdrop doesn't list the ingest share {share_name}"));
+    let share_id = share["share_id"]
+        .as_str()
+        .expect("the ingest share has an ID")
+        .to_owned();
+    // Samba knows its temporary account, so that `wait_ingest_gone` can see it go
+    let username = share["username"].as_str().expect("a username");
+    assert_eq!(
+        samba_user(&share).as_deref(),
+        Some(username),
+        "Samba doesn't sign the ingest share's credentials in to its temporary account"
+    );
     Ingest {
         session,
         mount_path,
         share_name,
+        share_id,
+        share,
         warning,
     }
+}
+
+/// Stop the foreground ingest in the GUI, answering "Stop ingest?", and wait until the GUI no
+/// longer shows it
+pub fn stop_ingest(harness: &mut AppHarness, ingest: &Ingest) {
+    click_button(harness, "Stop Ingest");
+    wait_until(harness, "the confirmation", Duration::from_secs(10), |h| {
+        has_text(h, "Stop ingest?")
+    });
+    click_button(harness, "Stop Ingest");
+    let share_marker = format!("share={}-", ingest.session);
+    wait_until(
+        harness,
+        "the GUI to show the ingest as stopped",
+        Duration::from_secs(60),
+        |h| !has_text(h, &share_marker),
+    );
+}
+
+/// Wait until the ingest is gone everywhere: smbdrop no longer exports its ingest share, GVfs
+/// no longer has it mounted, and Samba no longer knows its temporary account. The account goes
+/// with the user's last ingest share, so the user must have no other.
+pub fn wait_ingest_gone(ingest: &Ingest) {
+    wait_for(
+        &format!("smbdrop to remove the ingest share {}", ingest.share_name),
+        Duration::from_secs(30),
+        || smbdrop_share(&ingest.share_name).is_none(),
+    );
+    wait_for(
+        &format!("the mount of {} to go", ingest.share_name),
+        Duration::from_secs(60),
+        || mount_uri(&ingest.share_name).is_none(),
+    );
+    let others: Vec<serde_json::Value> = smbdrop_shares()
+        .into_iter()
+        .filter(|share| share["uid"] == ingest.share["uid"])
+        .map(|share| share["share_name"].clone())
+        .collect();
+    assert!(
+        others.is_empty(),
+        "the user has other ingest shares, which keep the account: {others:?}"
+    );
+    let username = ingest.share["username"].as_str().expect("a username");
+    wait_for(
+        &format!("Samba to remove the temporary account {username}"),
+        Duration::from_secs(30),
+        || samba_user(&ingest.share).as_deref() != Some(username),
+    );
 }
 
 /// Run a command that must succeed and return its output
@@ -318,9 +412,13 @@ pub fn mount_uri(share_name: &str) -> Option<String> {
     })
 }
 
+fn smbdrop_api() -> String {
+    setting("E2E_SMBDROP_API", "http://smbdrop:5051")
+}
+
 /// smbdrop's ingest shares, from its unauthenticated API
 pub fn smbdrop_shares() -> Vec<serde_json::Value> {
-    let url = setting("E2E_SMBDROP_API", "http://smbdrop:5051") + "/share/";
+    let url = smbdrop_api() + "/share/";
     let body = run("curl", &["-fsS", "-m", "10", &url], None);
     let shares: serde_json::Map<String, serde_json::Value> =
         serde_json::from_str(&body).expect("smbdrop lists shares as a JSON object");
@@ -332,4 +430,77 @@ pub fn smbdrop_share(share_name: &str) -> Option<serde_json::Value> {
     smbdrop_shares()
         .into_iter()
         .find(|share| share["share_name"] == share_name)
+}
+
+/// The account Samba signs the ingest share's credentials in to, or None if signing in fails,
+/// as it does once the temporary account is removed (Samba then maps the credentials to its
+/// guest account, which rpcclient's signed connection refuses)
+pub fn samba_user(share: &serde_json::Value) -> Option<String> {
+    let credentials = format!(
+        "ER-C-INGEST\\{}%{}",
+        share["username"].as_str().expect("a username"),
+        share["password"].as_str().expect("a password")
+    );
+    let host = setting("E2E_SMB_HOST", "smbdrop");
+    let output = Command::new("rpcclient")
+        .args([host.as_str(), "-U", &credentials, "-c", "getusername"])
+        .output()
+        .expect("could not run rpcclient");
+    // "Account Name: <user>, Authority Name: <domain>"
+    String::from_utf8_lossy(&output.stdout)
+        .lines()
+        .find_map(|line| line.strip_prefix("Account Name:"))
+        .and_then(|rest| rest.split(',').next())
+        .map(|user| user.trim().to_owned())
+}
+
+/// Stop the ingest share `share_id` through the management API as `user`, as the web
+/// interface does, and return the HTTP status
+// TODO: use the agent's management API client (`modama_agent::mgmt_api`) instead of curl once
+// it has moved to modama-common; the GUI doesn't depend on modama-agent.
+pub fn mgmt_api_stop(user: &str, share_id: &str) -> u16 {
+    let api = setting("E2E_MGMT_API", "http://mgmtinterface-api:8000/mgmt-api");
+    let cookies = env::temp_dir().join(format!("e2e-mgmt-api-cookies-{}", unique()));
+    let cookies = cookies.to_str().expect("a UTF-8 path");
+    let login = format!(r#"{{"username": "{user}", "password": "1234"}}"#);
+    let _ = run(
+        "curl",
+        &[
+            "-fsS",
+            "-m",
+            "10",
+            "-c",
+            cookies,
+            "-H",
+            "X-Modama-API-Version: 1",
+            "-H",
+            "Content-Type: application/json",
+            "-d",
+            &login,
+            &format!("{api}/auth/login"),
+        ],
+        None,
+    );
+    let status = run(
+        "curl",
+        &[
+            "-sS",
+            "-m",
+            "35",
+            "-b",
+            cookies,
+            "-H",
+            "X-Modama-API-Version: 1",
+            "-o",
+            "/dev/null",
+            "-w",
+            "%{http_code}",
+            "-X",
+            "DELETE",
+            &format!("{api}/ingest-shares/{share_id}"),
+        ],
+        None,
+    );
+    let _ = std::fs::remove_file(cookies);
+    status.trim().parse().expect("curl prints the HTTP status")
 }

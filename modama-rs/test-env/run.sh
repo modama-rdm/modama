@@ -34,7 +34,11 @@ compose exec permissions bash -c 'setfacl -m default:user:clausen:rwx /data/adho
 compose exec permissions bash -c 'setfacl -Rm user:clausen:rwx /data/adhoc/weberproject/'
 
 failed=0
-compose run --rm test-runner /opt/venv/bin/python -m pytest -v tests "$@" || failed=1
+# Arguments go to pytest; a -m among them replaces the filter here (pytest keeps the last one)
+compose run --rm test-runner /opt/venv/bin/python -m pytest -v -m "not leak_check" tests "$@" \
+    || failed=1
 # the GUI's end-to-end tests, in session-1's login session (modama-agent-gui/tests/e2e_*.rs)
 compose --profile e2e run --rm gui-e2e || failed=1
+# the ingest shares that all tests left behind, pytest's and the GUI's
+compose run --rm test-runner /opt/venv/bin/python -m pytest -v -m leak_check tests || failed=1
 exit $failed
