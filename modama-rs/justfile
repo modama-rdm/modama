@@ -2,7 +2,7 @@ agent_gui_package := "modama-agent-gui"
 snapshot_dir := "modama-agent-gui/tests/snapshots"
 guide_image_dir := "../docs/guide/src/user/images/agent"
 review_dir := snapshot_dir + "/review"
-design_spec := "../mgmtinterface-ui/DESIGN.md"
+design_spec := "../DESIGN.md"
 win7_toolchain := "nightly-2025-12-11"
 # Output flags for the cargo calls in the win7-* recipes. CI sets WIN7_CARGO_FLAGS=--timings to
 # get the per-crate log and a timing report instead of quiet output.

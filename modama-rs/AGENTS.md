@@ -82,7 +82,7 @@ Only then build out the rest.
 
 ## GUI layout
 
-Read "Layout › Guides" in `mgmtinterface-ui/DESIGN.md` before placing
+Read "Layout › Guides" in the top-level `DESIGN.md` before placing
 anything in the GUI. Positions on the guides come from the guide helpers in
 `modama-agent-gui/src/styles.rs` (`outer_guide_inset`, `inner_guide_inset`,
 `guide_inset`, `bottom_overlay_inset`), never from new numbers. Every new
