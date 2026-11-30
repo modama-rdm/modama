@@ -182,8 +182,9 @@ check "testenv-init exited successfully" init_succeeded
 check "testenv-init finds everything in place when run again" init_is_idempotent
 
 echo "== Endpoints"
-check "management interface redirects to login" http_status http://localhost:5001/ 302
-check "new management interface" http_status http://localhost:5001/new/ 200
+check "management interface" http_status http://localhost:5001/ 200
+check "legacy management interface redirects to login" http_status http://localhost:5001/old/ 302
+check "former address /new/ redirects" http_status http://localhost:5001/new/ 302
 check "management API health" http_status http://localhost:5001/mgmt-api/healthz 200
 check "management API docs" http_status http://localhost:5001/mgmt-api/docs 200
 check "smbdrop health" http_status http://localhost:5051/health/ 200

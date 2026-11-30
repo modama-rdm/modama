@@ -111,35 +111,37 @@ npm run preview  # serve the built bundle locally
 
 ## Production deployment
 
-In production the new UI is **not** the default. The legacy Flask UI keeps the
-root of the mgmt domain; the new SPA is mounted alongside it at a sub-path:
+The UI is the default on the mgmt domain. The legacy Flask UI is still served
+next to it, under a sub-path:
 
 ```
-https://er-c-data-mgmt.fz-juelich.de/new/      ← new React SPA (this app)
-https://er-c-data-mgmt.fz-juelich.de/          ← legacy Flask UI (default)
+https://er-c-data-mgmt.fz-juelich.de/          ← React SPA (this app)
+https://er-c-data-mgmt.fz-juelich.de/old/      ← legacy Flask UI
 ```
 
 How the pieces fit together:
 
-- **Sub-path is one knob: `VITE_BASE_PATH`.** It sets Vite's `base` (so asset URLs
-  become `/new/assets/…`) and, via `import.meta.env.BASE_URL`, the React Router
-  `basename`. Local dev leaves it unset (`/`), so the app stays at the root of
-  `http://localhost:5180`. The Docker build sets `VITE_BASE_PATH=/new/`. Never
-  hardcode the path elsewhere — in-app routes (`/projects`, `/login`, …) stay
-  sub-path agnostic and the router prepends the base.
+- **The base path is one knob: `VITE_BASE_PATH`.** It sets Vite's `base` (the
+  prefix of the asset URLs) and, via `import.meta.env.BASE_URL`, the React Router
+  `basename`. Left unset it is `/`, in local dev at `http://localhost:5180` and
+  in the Docker build alike. Never hardcode the path elsewhere — in-app routes
+  (`/projects`, `/login`, …) stay sub-path agnostic and the router prepends the
+  base.
 - **`mgmtinterface-ui/Dockerfile`** builds the bundle and serves it with nginx
-  from `/usr/share/nginx/html/new` (`mgmtinterface-ui/nginx.conf`), with SPA
+  from `/usr/share/nginx/html` (`mgmtinterface-ui/nginx.conf`), with SPA
   deep-link fallback to `index.html`. It builds from the **repo root** (so it can
   reach `branding/`) — see the `context`/`dockerfile` in `docker-compose.yml` and
   its entry in `.github/workflows/images.yml`, which builds and publishes it
   like the other images.
-- **`mgmtinterface-proxy`** (the mgmt-domain nginx) routes `^~ /new/` to the
-  `mgmtinterface-ui` container, `^~ /mgmt-api/` to the `mgmtinterface-api`
-  container the SPA talks to, and everything else to the legacy Flask app.
+- **`mgmtinterface-proxy`** (the mgmt-domain nginx) routes `^~ /mgmt-api/` to the
+  `mgmtinterface-api` container the SPA talks to, `^~ /old/` to the legacy Flask
+  app and `^~ /api/` to that app's API, and everything else to the
+  `mgmtinterface-ui` container. `/new/…`, where this UI was served until the
+  cutover, redirects to the same page without the prefix.
 
 To verify the production build locally against the VM backend, bring the stack up
-(`deploy/`) and open `http://localhost:5001/new/` — the test
-`mgmtinterface-proxy` config mirrors prod.
+(`deploy/`) and open `http://localhost:5001/` — the test `mgmtinterface-proxy`
+config mirrors prod.
 
 ## Theming
 

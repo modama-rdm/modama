@@ -452,7 +452,7 @@ def test_referer_is_checked_when_origin_is_absent(client: TestClient):
 
 def test_same_origin_referer_is_allowed(client: TestClient):
     response = client.post(
-        LOGIN, json=GOOD, headers={"Referer": "http://testserver/new/login"}
+        LOGIN, json=GOOD, headers={"Referer": "http://testserver/login"}
     )
     assert response.status_code == 200
 
