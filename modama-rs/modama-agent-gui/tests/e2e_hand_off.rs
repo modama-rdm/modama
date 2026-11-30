@@ -5,7 +5,9 @@
 //! warning that clausen's is there. smbdrop keeps the ingest shares of one user per resource:
 //! clausen's keeps existing but is no longer at the resource, and the session helper replaces
 //! its mount by weber's. clausen's GUI shows weber's ingest share but can't stop it. Stopping
-//! weber's ingest removes the share and the mount. See `e2e_common` for how the tests run.
+//! weber's ingest removes its ingest share, mount and temporary account. clausen's ingest
+//! share, no longer at the resource, can still be stopped from the web, with the same effects.
+//! See `e2e_common` for how the tests run.
 #![cfg(test)]
 #![cfg(feature = "e2e")]
 
@@ -14,8 +16,8 @@ mod e2e_common;
 use std::time::Duration;
 
 use e2e_common::{
-    click_button, gui, has_button, has_text, mount_uri, resource, sign_in, smbdrop_share,
-    start_ingest, wait_for, wait_until,
+    gui, has_button, has_text, mgmt_api_stop, mount_uri, resource, sign_in, smbdrop_share,
+    start_ingest, stop_ingest, wait_for, wait_ingest_gone, wait_until,
 };
 
 #[test]
@@ -36,6 +38,7 @@ fn hand_off_to_another_researcher_then_stop() {
     let second = start_ingest(&mut weber, "weberproject");
     let warning = second
         .warning
+        .as_deref()
         .expect("the GUI warned about clausen's ingest share");
     assert!(
         warning.contains(&format!(
@@ -75,28 +78,11 @@ fn hand_off_to_another_researcher_then_stop() {
     assert!(!has_button(&clausen, "Stop Ingest"));
     drop(clausen);
 
-    // stopping removes weber's ingest share and its mount
-    click_button(&mut weber, "Stop Ingest");
-    wait_until(
-        &mut weber,
-        "the confirmation",
-        Duration::from_secs(10),
-        |h| has_text(h, "Stop ingest?"),
-    );
-    click_button(&mut weber, "Stop Ingest");
-    let share_marker = format!("share={}-", second.session);
-    wait_until(
-        &mut weber,
-        "the GUI to show the ingest as stopped",
-        Duration::from_secs(60),
-        |h| !has_text(h, &share_marker),
-    );
-    wait_for(
-        "smbdrop to remove weber's ingest share",
-        Duration::from_secs(30),
-        || smbdrop_share(&second.share_name).is_none(),
-    );
-    wait_for("weber's mount to go", Duration::from_secs(60), || {
-        mount_uri(&second.share_name).is_none()
-    });
+    // stopping removes weber's ingest share, its mount and its temporary account
+    stop_ingest(&mut weber, &second);
+    wait_ingest_gone(&second);
+
+    // clausen's ingest share, no longer at the resource, can still be stopped from the web
+    assert_eq!(mgmt_api_stop("clausen", &first.share_id), 204);
+    wait_ingest_gone(&first);
 }

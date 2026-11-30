@@ -1,14 +1,13 @@
 import pathlib
 import shutil
-import subprocess
-import tempfile
 from typing import Any
 
 import requests
+from conftest import ShareCleanup, smb_output, smbclient
 
 
 def create_share(
-    smbdrop_api: str, dest_path: pathlib.Path, resource: str
+    smbdrop_api: str, dest_path: pathlib.Path, resource: str, shares: ShareCleanup
 ) -> dict[str, Any]:
     response = requests.post(
         f"{smbdrop_api}/share/",
@@ -23,36 +22,13 @@ def create_share(
     assert response.status_code == 200, response.text
     body = response.json()
     assert body["status"] == "ok"
+    _ = shares.add(body["share"]["share_id"])
     return body["share"]
 
 
-def connect_share(share: dict[str, Any]) -> subprocess.CompletedProcess[str]:
-    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8") as auth_file:
-        auth_file.write(f"username = {share['username']}\n")
-        auth_file.write(f"password = {share['password']}\n")
-        auth_file.write("domain = ER-C-INGEST\n")
-        auth_file.flush()
-        return subprocess.run(
-            [
-                "smbclient",
-                f"//smbdrop/{share['share_name']}",
-                "-A",
-                auth_file.name,
-                "-c",
-                "ls",
-            ],
-            capture_output=True,
-            check=False,
-            text=True,
-            timeout=15.0,
-        )
-
-
-def smb_output(result: subprocess.CompletedProcess[str]) -> str:
-    return f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}"
-
-
-def test_stale_share_recovers_after_source_recreation(smbdrop_api: str) -> None:
+def test_stale_share_recovers_after_source_recreation(
+    smbdrop_api: str, shares: ShareCleanup
+) -> None:
     stale_path = pathlib.Path("/data/adhoc/testproject/repro-stale-share")
     healthy_path = pathlib.Path("/data/adhoc/testproject/repro-healthy-share")
     recovery_trigger_path = pathlib.Path(
@@ -63,15 +39,17 @@ def test_stale_share_recovers_after_source_recreation(smbdrop_api: str) -> None:
             shutil.rmtree(path)
         path.mkdir(parents=True)
 
-    stale_share = create_share(smbdrop_api, stale_path, "repro-stale-share")
-    initial_connection = connect_share(stale_share)
+    stale_share = create_share(smbdrop_api, stale_path, "repro-stale-share", shares)
+    initial_connection = smbclient(stale_share, "ls")
     assert initial_connection.returncode == 0, smb_output(initial_connection)
 
     shutil.rmtree(stale_path)
 
     # Creating another share reconciles every persisted bind mount and rewrites
     # Samba's dynamic share configuration.
-    healthy_share = create_share(smbdrop_api, healthy_path, "repro-healthy-share")
+    healthy_share = create_share(
+        smbdrop_api, healthy_path, "repro-healthy-share", shares
+    )
 
     list_response = requests.get(f"{smbdrop_api}/share/", timeout=5.0)
     assert list_response.status_code == 200, list_response.text
@@ -87,10 +65,10 @@ def test_stale_share_recovers_after_source_recreation(smbdrop_api: str) -> None:
         f"healthy_share_name={healthy_share['share_name']}"
     )
 
-    healthy_connection = connect_share(healthy_share)
+    healthy_connection = smbclient(healthy_share, "ls")
     assert healthy_connection.returncode == 0, smb_output(healthy_connection)
 
-    stale_connection = connect_share(stale_share)
+    stale_connection = smbclient(stale_share, "ls")
     output = smb_output(stale_connection)
     assert stale_connection.returncode != 0, output
     assert "STATUS_BAD_NETWORK_NAME" in output, output
@@ -100,7 +78,8 @@ def test_stale_share_recovers_after_source_recreation(smbdrop_api: str) -> None:
         smbdrop_api,
         recovery_trigger_path,
         "repro-recovery-trigger-share",
+        shares,
     )
 
-    recovered_connection = connect_share(stale_share)
+    recovered_connection = smbclient(stale_share, "ls")
     assert recovered_connection.returncode == 0, smb_output(recovered_connection)
