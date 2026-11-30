@@ -28,10 +28,9 @@ export default defineConfig(({mode}) => {
         '/mgmt-api': {target: apiTarget, changeOrigin: true},
     }
 
-    // Public base path the app is served from. In production the new UI lives at
-    // a sub-path under the mgmt domain (the legacy Flask UI keeps the root), so
-    // the Docker build sets VITE_BASE_PATH=/new/. Local dev keeps the root ('/')
-    // so the app stays at http://localhost:5180/. The router reads this same
+    // Public base path the app is served from: the root ('/'), in production
+    // (the legacy Flask UI has /old/) as in local dev at http://localhost:5180/.
+    // Set VITE_BASE_PATH to build for a sub-path. The router reads this same
     // value back via import.meta.env.BASE_URL for its basename — keep them in
     // sync by never hardcoding the path anywhere else.
     const base = env.VITE_BASE_PATH || '/'

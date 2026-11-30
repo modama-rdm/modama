@@ -39,8 +39,8 @@ patched PHP for Nextcloud, which takes a good while. Later starts take seconds. 
 
 | URL                                   | What                                                   |
 |---------------------------------------|--------------------------------------------------------|
-| <http://localhost:5001/>              | management interface (legacy, Flask)                   |
-| <http://localhost:5001/new/>          | management interface (new, React)                      |
+| <http://localhost:5001/>              | management interface (React)                           |
+| <http://localhost:5001/old/>          | management interface (legacy, Flask)                   |
 | <http://localhost:5001/mgmt-api/docs> | API of the new management interface                    |
 | <http://localhost:1890/>              | landing page, with Nextcloud in `/nextcloud/`          |
 | <http://localhost:8081/>              | WebDAV gateway                                         |

@@ -81,11 +81,11 @@ describe('journey: login', () => {
         expect(screen.getByLabelText('Username')).toBeInTheDocument()
     })
 
-    it('links to the old portal at the domain root, outside the app', () => {
+    it('links to the old portal under /old/, outside the app', () => {
         renderApp({route: '/login'})
 
         // A plain link and not a route: the old portal is a different application.
-        expect(screen.getByRole('link', {name: 'Use the old portal'})).toHaveAttribute('href', '/')
+        expect(screen.getByRole('link', {name: 'Use the old portal'})).toHaveAttribute('href', '/old/')
     })
 
     it('keeps that link in the footer once signed in, so nobody has to log out to find it', async () => {
@@ -94,7 +94,7 @@ describe('journey: login', () => {
         await screen.findByRole('heading', {name: 'Projects'})
 
         const footer = within(screen.getByRole('contentinfo'))
-        expect(footer.getByRole('link', {name: 'Use the old portal'})).toHaveAttribute('href', '/')
+        expect(footer.getByRole('link', {name: 'Use the old portal'})).toHaveAttribute('href', '/old/')
         // Not in the header: it is there for those who look for it.
         expect(within(screen.getByRole('banner')).queryByRole('link', {name: 'Use the old portal'}))
             .not.toBeInTheDocument()

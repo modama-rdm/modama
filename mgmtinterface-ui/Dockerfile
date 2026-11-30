@@ -13,13 +13,9 @@ RUN --mount=type=cache,target=/root/.npm npm ci
 
 COPY branding/ /branding/
 
-# The new UI is mounted at a sub-path on the mgmt domain (the legacy Flask UI
-# keeps the domain root), so the bundle's asset URLs *and* the router basename
-# must carry that prefix. VITE_BASE_PATH drives both (see vite.config.ts and
-# src/router.tsx) — keep it as the single source of truth. Override the build-arg
-# to mount the app elsewhere.
-ARG VITE_BASE_PATH=/new/
-ENV VITE_BASE_PATH=${VITE_BASE_PATH}
+# The UI is served at the root of the mgmt domain, which is what the build
+# assumes when VITE_BASE_PATH is not set (see vite.config.ts). The bundle's
+# asset URLs and the router basename both follow that one value.
 
 COPY mgmtinterface-ui/ ./
 RUN npm run build
@@ -28,9 +24,9 @@ RUN npm run build
 FROM nginx:alpine
 LABEL maintainer="Dieter Weber <d.weber@fz-juelich.de>"
 
-# Serve the bundle from the same sub-path its asset URLs were built with, so a
-# request for /new/assets/<hash>.js resolves to a real file on disk. The
-# mgmt-domain proxy (mgmtinterface-proxy) forwards /new/ here; every other path
-# stays with the legacy Flask app.
-COPY --from=build /app/dist /usr/share/nginx/html/new
+# Serve the bundle from the root, where its asset URLs were built for, so a
+# request for /assets/<hash>.js resolves to a real file on disk. The mgmt-domain
+# proxy (mgmtinterface-proxy) forwards here every path it has no other place
+# for; the legacy Flask UI has /old/.
+COPY --from=build /app/dist /usr/share/nginx/html
 COPY mgmtinterface-ui/nginx.conf /etc/nginx/conf.d/default.conf

@@ -36,6 +36,18 @@ describe('journey: browse', () => {
         ]
     }
 
+    it('opens a link written by the old portal, which has a slash before the query', async () => {
+        // The old portal wrote /browse/?path=…, and such links are in ELN entries.
+        // With this UI at the root of the domain they arrive here.
+        signIn('user1')
+        installApiMock(baseWorld())
+        renderApp({route: `/browse/?path=${encodeURIComponent(FIXTURE_BROWSE.path)}`})
+
+        const spacedEntry = FIXTURE_BROWSE.entries.find(e => e.name.includes(' '))!
+        expect(await screen.findByText(spacedEntry.name)).toBeInTheDocument()
+        expect(screen.getByText(new RegExp(`${FIXTURE_BROWSE.total} items`))).toBeInTheDocument()
+    })
+
     it('renders the listing, breadcrumb, and access badges for a real directory', async () => {
         signIn('user1')
         const api = installApiMock(baseWorld())
