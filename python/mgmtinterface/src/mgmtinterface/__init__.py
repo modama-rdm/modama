@@ -389,6 +389,18 @@ def elabftw_erc3_search(path: str):
 
 
 @app.template_filter()
+def browse_permalink(path: str) -> str:
+    """The address of a path in the data browser, as people paste it into ELN entries.
+
+    It names the data browser at the root of the domain, also when this UI is
+    served under a prefix (/old). That is the address this UI has always handed
+    out: entries made before the move keep matching it word for word, and
+    whichever UI has the root answers it.
+    """
+    return add_path_to_query(urljoin(request.host_url, "browse/"), path)
+
+
+@app.template_filter()
 def add_path_to_query(url: str, path: str) -> str:
     """
     Add a query string part to the `url` containing the `path`.

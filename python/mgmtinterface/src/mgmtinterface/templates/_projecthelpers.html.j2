@@ -71,7 +71,7 @@
 {% endmacro %}
 
 {% macro copypath(path) %}
-  {% set url = url_for('browse', _external=True)|add_path_to_query(path) %}
+  {% set url = path|browse_permalink %}
   <a href="{{ url }}"
         data-to-copy="{{ url }}"
         class="copybutton" title="Copy to clipboard: {{ url }}">

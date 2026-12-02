@@ -6,6 +6,8 @@ The proxy takes the prefix off the request path and names it in ``X-Forwarded-Pr
 import os
 from urllib.parse import parse_qs, urlparse
 
+import flask
+
 BASE_DIR = os.path.join(
     os.path.normpath(os.path.dirname(__file__)),
     "..",
@@ -14,7 +16,7 @@ BASE_DIR = os.path.join(
 os.environ["MGMTINTERFACE_CONFIG"] = "default_config.py"
 os.environ["MGMTINTERFACE_SECRET"] = os.path.join(BASE_DIR, "tests/secrets_for_test.py")
 
-from mgmtinterface import app
+from mgmtinterface import app, browse_permalink
 
 PREFIX = {"X-Forwarded-Prefix": "/old"}
 
@@ -47,3 +49,21 @@ def test_without_the_header_paths_stay_at_the_root():
     response = app.test_client().get("/")
 
     assert urlparse(response.headers["Location"]).path == "/project/"
+
+
+def test_copied_folder_address_stays_at_the_root():
+    # Behind the proxy the app runs with the prefix as its script root. The address
+    # that people paste into ELN entries must not carry it.
+    with app.test_request_context("/browse/", base_url="http://localhost/old/"):
+        assert flask.url_for("browse") == "/old/browse/"
+        assert (
+            browse_permalink("/data/prime'ä")
+            == "http://localhost/browse/?path=/data/prime'%C3%A4"
+        )
+
+
+def test_copied_folder_address_is_as_before_without_a_prefix():
+    with app.test_request_context("/browse/"):
+        assert browse_permalink("/data/x") == (
+            flask.url_for("browse", _external=True) + "?path=/data/x"
+        )
