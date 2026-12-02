@@ -21,7 +21,7 @@ describe('journey: the changelog', () => {
 
         const headings = await screen.findAllByRole('heading', {level: 2})
         expect(headings).toHaveLength(CHANGELOG.length)
-        expect(headings[0]).toHaveTextContent(`v${__APP_VERSION__}${CHANGELOG[0].title}`)
+        expect(headings[0]).toHaveTextContent(`v${CHANGELOG[0].version}${CHANGELOG[0].title}`)
     })
 
     it('renders inline code in a bullet', async () => {
