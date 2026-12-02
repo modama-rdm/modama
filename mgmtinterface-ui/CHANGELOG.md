@@ -33,6 +33,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   entries, now open in this portal.
 - Bookmarks of the old portal's pages, such as its project list at `/project/`,
   open the matching page here.
+- The version at the bottom of every page is now the version of the release the
+  portal runs, the same one as on GitHub, and no longer a number of its own.
 
 ### Internal
 
@@ -40,6 +42,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   redirects `/new/…` to the same path without the prefix. The legacy API stays
   at `/api/`.
 - The image is built for the root: the build no longer sets `VITE_BASE_PATH`.
+- The image build passes `git describe --tags` to the UI as `VITE_APP_VERSION`;
+  a build without it shows the version in `package.json`.
 
 ## [0.19.4] - 2026-11-26 - Session rows open the session folder, and a link to the old portal
 

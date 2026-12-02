@@ -1,5 +1,6 @@
 import {describe, expect, it} from 'vitest'
 import source from '../../CHANGELOG.md?raw'
+import packageJson from '../../package.json?raw'
 import {CHANGELOG, parseChangelog} from './changelog'
 
 describe('parseChangelog', () => {
@@ -69,8 +70,10 @@ describe('an Unreleased part that already has its title', () => {
 describe('CHANGELOG.md', () => {
     const versions = CHANGELOG.map((entry) => entry.version)
 
-    it('starts with the version in package.json, which the footer shows', () => {
-        expect(versions[0]).toBe(__APP_VERSION__)
+    it('has the version in package.json as its newest release', () => {
+        // Not `__APP_VERSION__`: that is what the footer shows, the release an
+        // image was built from, and it only falls back to package.json.
+        expect(versions[0]).toBe((JSON.parse(packageJson) as {version: string}).version)
     })
 
     it('parses every release heading', () => {

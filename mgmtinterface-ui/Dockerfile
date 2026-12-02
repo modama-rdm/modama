@@ -17,6 +17,13 @@ COPY branding/ /branding/
 # assumes when VITE_BASE_PATH is not set (see vite.config.ts). The bundle's
 # asset URLs and the router basename both follow that one value.
 
+# The version the footer shows: `git describe --tags` of the commit, passed in by
+# the image workflows. Left empty, as in a local `docker compose build`, the UI
+# shows the version in package.json. Declared only here, so that a new version
+# leaves the dependency layer above alone.
+ARG VITE_APP_VERSION=""
+ENV VITE_APP_VERSION=${VITE_APP_VERSION}
+
 COPY mgmtinterface-ui/ ./
 RUN npm run build
 

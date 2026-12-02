@@ -25,7 +25,8 @@ jobs:
           - { name: mgmtinterface, dockerfile: deploy/mgmtinterface/Dockerfile, context: . }
           - { name: mgmtinterface-api, dockerfile: deploy/mgmtinterface-api/Dockerfile, context: . }
           - { name: wsgidav, dockerfile: deploy/wsgidav/Dockerfile, context: deploy/wsgidav }
-          - { name: mgmtinterface-ui, dockerfile: mgmtinterface-ui/Dockerfile, context: . }
+          # version_arg: the build argument that gets the version, for an image that shows it
+          - { name: mgmtinterface-ui, dockerfile: mgmtinterface-ui/Dockerfile, context: ., version_arg: VITE_APP_VERSION }
     env:
       # Push from this repository only: not from pull requests out of forks, whose token can't
       # write packages anyway.
@@ -34,6 +35,23 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
+          # The whole history with its tags where the version is described from them (0),
+          # otherwise only the commit (1). As strings: a bare 0 counts as false here.
+          fetch-depth: ${{ matrix.version_arg && '0' || '1' }}
+      # The version: on a tag build the tag itself (v0.10.0), otherwise `git describe --tags`,
+      # for example v0.10.0-3-gabc1234. The tag is not left to `git describe`, because two tags
+      # can sit on one commit (a release candidate and its release) and it then names one of
+      # them. Assigned first, so that the step fails if there is no tag to describe from,
+      # instead of passing on an empty version.
+      - id: version
+        if: matrix.version_arg
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            describe=$GITHUB_REF_NAME
+          else
+            describe=$(git describe --tags)
+          fi
+          echo "describe=$describe" | tee -a "$GITHUB_OUTPUT"
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       # `latest` marks releases (vX.Y.Z) only, not release candidates or other tags.
       - id: release
@@ -67,6 +85,7 @@ jobs:
           push: ${{ env.PUSH == 'true' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          build-args: ${{ matrix.version_arg && format('{0}={1}', matrix.version_arg, steps.version.outputs.describe) || '' }}
           cache-from: type=gha,scope=${{ matrix.name }}
           # only master writes the cache (see the comment on caches in ci.yml)
           cache-to: ${{ github.ref == 'refs/heads/master' && format('type=gha,mode=max,scope={0}', matrix.name) || '' }}

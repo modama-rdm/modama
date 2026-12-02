@@ -5,8 +5,8 @@ import {HeartIcon} from './ui/icons'
 /**
  * App footer: a quiet credit line, the link to the old portal, and the current
  * app version, which links to the changelog. The version comes from `__APP_VERSION__`
- * (injected from package.json at build time - see vite.config.ts), so it always
- * matches the shipped build.
+ * (injected at build time: the release the image was built from - see
+ * vite.config.ts), so it always matches the shipped build.
  */
 export function Footer() {
     return (

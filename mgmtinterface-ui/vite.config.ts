@@ -3,11 +3,13 @@ import {defineConfig, loadEnv} from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-// Single source of truth for the app version: package.json. Read it here and
-// inject it as the `__APP_VERSION__` global (see `define` below) so the UI never
-// keeps a second copy that can drift. Bump `version` in package.json in the same
-// commit as a feature and add a matching CHANGELOG.md entry; a test in
-// src/lib/changelog.test.ts fails when the two disagree.
+// The version in the footer says what the bundle was built from. The image build
+// passes it in as VITE_APP_VERSION: the output of `git describe --tags`, which is
+// the release tag on a release build (v0.10.0) and e.g. v0.10.0-3-gabc1234 on a
+// build in between. Without it, as in local dev and in the tests, it is the
+// version in package.json, which a release sets to its own. Either way it is
+// injected as the `__APP_VERSION__` global (see `define` below), without the
+// leading "v": the footer writes that itself.
 const pkg = JSON.parse(readFileSync('./package.json', 'utf-8')) as {version: string}
 
 // https://vite.dev/config/
@@ -19,6 +21,8 @@ export default defineConfig(({mode}) => {
     // stack. Set VITE_API_PROXY to that VM's address (default: the test stack's
     // mapped port). Never point this at production.
     const apiTarget = env.VITE_API_PROXY || 'http://localhost:5001'
+
+    const version = (env.VITE_APP_VERSION ?? '').trim().replace(/^v/, '') || pkg.version
 
     // Only the JSON API is proxied to the backend: /mgmt-api, the FastAPI
     // service. The SPA owns its own /login, /logout, etc. as client routes —
@@ -45,7 +49,7 @@ export default defineConfig(({mode}) => {
     return {
         base,
         publicDir,
-        define: {__APP_VERSION__: JSON.stringify(pkg.version)},
+        define: {__APP_VERSION__: JSON.stringify(version)},
         plugins: [react(), tailwindcss()],
         server: {port: 5180, proxy},
         test: {
