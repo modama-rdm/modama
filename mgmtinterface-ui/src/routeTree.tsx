@@ -1,6 +1,7 @@
 import {redirect, type LoaderFunctionArgs, type RouteObject} from 'react-router-dom'
 import {isAuthenticated} from './api/auth'
 import {stripBasename} from './lib/basePath'
+import {legacyRoutes} from './legacyRoutes'
 import {AppShell} from './components/AppShell'
 import {RouteError} from './components/RouteError'
 import {Browse} from './routes/Browse'
@@ -49,6 +50,7 @@ function protectedLoader({request}: LoaderFunctionArgs) {
  */
 export const routes: RouteObject[] = [
     {path: '/login', element: <Login/>, errorElement: <RouteError/>},
+    ...legacyRoutes,
     {
         element: <AppShell/>,
         loader: protectedLoader,
