@@ -52,6 +52,20 @@ describe('parseChangelog', () => {
     })
 })
 
+describe('an Unreleased part that already has its title', () => {
+    it('is skipped like one without', () => {
+        const entries = parseChangelog([
+            '## [Unreleased] - A title',
+            '### Changed',
+            '- Not shipped yet.',
+            '## [1.0.0] - 2026-01-01 - T',
+            '### Added',
+            '- Shipped.',
+        ].join('\n'))
+        expect(entries.map((entry) => entry.version)).toEqual(['1.0.0'])
+    })
+})
+
 describe('CHANGELOG.md', () => {
     const versions = CHANGELOG.map((entry) => entry.version)
 
