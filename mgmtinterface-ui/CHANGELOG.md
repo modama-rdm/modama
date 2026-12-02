@@ -4,16 +4,13 @@ All notable changes to the Data Management portal (new React UI) are recorded he
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+The version at the bottom of the portal is the release of the whole system it was
+built from, the git tag. The entries up to 0.19.4 carry the numbers the UI had of
+its own before that.
 
 > This file is also the in-app changelog (footer version badge → **Changelog**
 > screen): `src/lib/changelog.ts` reads it at build time. Write entries for the
-> people who use the portal. Each release heading ends with a short title for
-> the screen: `## [x.y.z] - YYYY-MM-DD - Title`. Notes for developers go under
-> `### Internal`, which the screen leaves out, as it does issue references in
-> parentheses. Bump `version` in `package.json` in the same commit: the footer
-> badge reads it, and a test checks that it matches the newest release here.
-
-## [Unreleased]`, which the screen leaves out.
+> people who use the portal, under `## [Unreleased]`, which the screen leaves out.
 > A release gives that heading its version, its date and a short title for the
 > screen: `## [x.y.z] - YYYY-MM-DD - Title`. Notes for developers go under
 > `### Internal`, which the screen leaves out too, as it does issue references in
