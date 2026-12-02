@@ -4,8 +4,6 @@ All notable changes to the Data Management portal (new React UI) are recorded he
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-Versions stay `0.x` while the new UI runs alongside the legacy portal; `1.0.0` is
-planned for the cutover.
 
 > This file is also the in-app changelog (footer version badge → **Changelog**
 > screen): `src/lib/changelog.ts` reads it at build time. Write entries for the
@@ -14,6 +12,34 @@ planned for the cutover.
 > `### Internal`, which the screen leaves out, as it does issue references in
 > parentheses. Bump `version` in `package.json` in the same commit: the footer
 > badge reads it, and a test checks that it matches the newest release here.
+
+## [Unreleased]`, which the screen leaves out.
+> A release gives that heading its version, its date and a short title for the
+> screen: `## [x.y.z] - YYYY-MM-DD - Title`. Notes for developers go under
+> `### Internal`, which the screen leaves out too, as it does issue references in
+> parentheses. Leave `version` in `package.json` alone for an entry: a release
+> sets it, and a test checks that it matches the newest release here.
+
+## [Unreleased] - The new portal is the default
+
+### Changed
+
+- The portal now opens at the address of the site itself, without `/new/` after
+  it. Links and bookmarks that still have `/new/` in them keep working: they
+  take you to the same page.
+- The old portal has moved to `/old/`. “Use the old portal”, on the login page
+  and at the bottom of every page, takes you there. It has its own sign-in.
+- Links to the data browser that the old portal wrote, for example in ELN
+  entries, now open in this portal.
+- Bookmarks of the old portal's pages, such as its project list at `/project/`,
+  open the matching page here.
+
+### Internal
+
+- The proxy sends `/` to this UI and `/old/` to the legacy Flask UI, and
+  redirects `/new/…` to the same path without the prefix. The legacy API stays
+  at `/api/`.
+- The image is built for the root: the build no longer sets `VITE_BASE_PATH`.
 
 ## [0.19.4] - 2026-11-26 - Session rows open the session folder, and a link to the old portal
 
