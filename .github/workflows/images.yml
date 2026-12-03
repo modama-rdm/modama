@@ -17,6 +17,7 @@ jobs:
         include:
           - { name: gateway, dockerfile: deploy/gateway/Dockerfile, context: deploy/gateway }
           - { name: nextcloud, dockerfile: deploy/nextcloud/Dockerfile, context: deploy/nextcloud }
+          - { name: cloudproxy, dockerfile: deploy/cloudproxy/Dockerfile, context: deploy/landingpage }
           - { name: permissions, dockerfile: deploy/permissions/Dockerfile, context: . }
           - { name: sssd, dockerfile: deploy/sssd/Dockerfile, context: . }
           - { name: watchdog, dockerfile: deploy/watchdog/Dockerfile, context: . }

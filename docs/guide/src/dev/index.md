@@ -49,6 +49,9 @@ patched PHP for Nextcloud, which takes a good while. Later starts take seconds. 
 
 All ports are only reachable from the machine itself.
 
+The landing page is built into the image of `cloudproxy`, not mounted from the checkout,
+so a change in `landingpage/` shows only after `docker compose up -d --build --no-deps cloudproxy`.
+
 `./downtest.sh` stops everything and keeps the state, so the next `uptest.sh` continues
 where you left off. To start from scratch, use `./downtest.sh --reset`. It deletes the
 state, the volumes of the directory server and the CA, which belong together:
