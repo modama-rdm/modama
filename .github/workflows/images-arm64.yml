@@ -43,8 +43,8 @@ jobs:
       packages: write
     strategy:
       fail-fast: false
-      # At most six at a time. On the Free plan GitHub runs 20 jobs at once; the 11 amd64 builds
-      # of images.yml start at the same moment, and with six of these that makes 17, so the amd64
+      # At most six at a time. On the Free plan GitHub runs 20 jobs at once; the 12 amd64 builds
+      # of images.yml start at the same moment, and with six of these that makes 18, so the amd64
       # builds don't have to queue behind them.
       max-parallel: 6
       matrix:
@@ -52,6 +52,7 @@ jobs:
         include:
           - { name: gateway, dockerfile: deploy/gateway/Dockerfile, context: deploy/gateway }
           - { name: nextcloud, dockerfile: deploy/nextcloud/Dockerfile, context: deploy/nextcloud }
+          - { name: cloudproxy, dockerfile: deploy/cloudproxy/Dockerfile, context: deploy/landingpage }
           - { name: permissions, dockerfile: deploy/permissions/Dockerfile, context: . }
           - { name: sssd, dockerfile: deploy/sssd/Dockerfile, context: . }
           - { name: watchdog, dockerfile: deploy/watchdog/Dockerfile, context: . }

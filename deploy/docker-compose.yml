@@ -93,11 +93,14 @@ services:
 
   cloudproxy:
     hostname: cloudproxy
-    image: nginx:latest
+    # nginx with the landing page built in, see cloudproxy/Dockerfile
+    build:
+      context: ./landingpage
+      dockerfile: ../cloudproxy/Dockerfile
+    image: ghcr.io/modama-rdm/cloudproxy:latest
     restart: always
     volumes:
       - './cloudproxy.nginx.conf:/etc/nginx/conf.d/default.conf'
-      - './landingpage:/usr/share/nginx/html'
 
     depends_on:
       - "nextcloud"
